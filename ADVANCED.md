@@ -580,37 +580,6 @@ type PartitionManager interface {
 }
 ```
 
-### Testing Framework
-
-#### Unit Tests
-```bash
-# Run all tests
-go test ./...
-
-# Run with coverage
-go test -cover ./...
-
-# Verbose test output
-go test -v ./internal/filesystem/
-```
-
-#### Integration Tests
-```bash
-# Platform-specific tests (requires USB device)
-go test -tags=integration ./internal/device/
-```
-
-#### Mock Testing
-```go
-type MockDevice struct {
-    Size     int64
-    IsRemovable bool
-}
-
-func (m *MockDevice) GetSize() int64 { return m.Size }
-func (m *MockDevice) IsRemovable() bool { return m.IsRemovable }
-```
-
 ## Troubleshooting
 
 ### Common Issues

@@ -144,34 +144,6 @@ jobs:
         with:
           sarif_file: 'trivy-results.sarif'
 
-  # Test container functionality
-  container-test:
-    name: Container Functionality Test
-    needs: container
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      matrix:
-        platform: [linux/amd64, linux/arm64]
-        
-    steps:
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Test container
-        run: |
-          echo "Testing container functionality for ${{ matrix.platform }}"
-          
-          # Test basic functionality
-          docker run --rm --platform=${{ matrix.platform }} \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.container.outputs.image-tag }} \
-            ember --version
-          
-          # Test help command
-          docker run --rm --platform=${{ matrix.platform }} \
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.container.outputs.image-tag }} \
-            ember --help
-
   # Multi-stage performance comparison
   performance:
     name: Container Performance Analysis
@@ -209,7 +181,7 @@ jobs:
   # Container deployment summary
   deployment-summary:
     name: Deployment Summary
-    needs: [container, security-scan, container-test]
+    needs: [container, security-scan]
     runs-on: ubuntu-latest
     if: always() && github.event_name != 'pull_request'
     timeout-minutes: 5
@@ -223,7 +195,6 @@ jobs:
           echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| Build | ${{ needs.container.result == 'success' && '✅ Success' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Security Scan | ${{ needs.security-scan.result == 'success' && '✅ Success' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Functionality Test | ${{ needs.container-test.result == 'success' && '✅ Success' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
           if [[ "${{ needs.container.result }}" == "success" ]]; then

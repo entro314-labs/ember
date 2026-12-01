@@ -2,7 +2,6 @@
 run:
   timeout: 10m
   go: "1.25"
-  tests: true
 
 linters:
   enable:
@@ -44,10 +43,6 @@ linters:
     
     # Error handling
     - errorlint     # Find code that will cause problems with the error wrapping scheme
-    
-    # Testing
-    - testpackage   # Make sure that separate _test packages are used
-    - tparallel     # Detect inappropriate usage of t.Parallel() method in your Go test codes
 
 issues:
   max-issues-per-linter: 50

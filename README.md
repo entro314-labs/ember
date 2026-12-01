@@ -2,7 +2,7 @@
 
 A modern, intelligent terminal application for creating bootable Windows USB drives with advanced features and beautiful TUI interface.
 
-[![Build and Test](https://github.com/entro314-labs/Ember/actions/workflows/build.yml/badge.svg)](https://github.com/entro314-labs/Ember/actions/workflows/build.yml)
+[![Build](https://github.com/entro314-labs/Ember/actions/workflows/build.yml/badge.svg)](https://github.com/entro314-labs/Ember/actions/workflows/build.yml)
 [![Go Report Card](https://goreportcard.com/badge/github.com/entro314-labs/Ember)](https://goreportcard.com/report/github.com/entro314-labs/Ember)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 

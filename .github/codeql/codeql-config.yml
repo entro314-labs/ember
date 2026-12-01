@@ -12,8 +12,6 @@ paths-ignore:
   - "vendor/**"
   - "binaries/**"
   - "ms-sys/**"
-  - "**/*_test.go"
-  - "**/testdata/**"
 
 paths:
   - "**/*.go"
@@ -21,7 +19,6 @@ paths:
 query-filters:
   - exclude:
       id: go/unused-variable
-      reason: "Test files may have intentionally unused variables"
       
 packs:
   - codeql/go-queries

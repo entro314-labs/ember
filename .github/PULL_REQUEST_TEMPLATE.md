@@ -16,7 +16,6 @@ Please fill out this template to help us review your pull request.
 - [ ] 💥 Breaking change (fix or feature that would cause existing functionality to not work as expected)
 - [ ] 📚 Documentation update
 - [ ] 🔧 Maintenance/refactoring (no functional changes)
-- [ ] 🧪 Test improvements
 - [ ] 🚀 Performance improvement
 - [ ] 🔒 Security fix
 
@@ -58,8 +57,6 @@ Please fill out this template to help us review your pull request.
 
 <!-- Describe the results of your testing -->
 
-- [ ] All existing tests pass
-- [ ] New tests added and passing
 - [ ] Manual testing completed
 - [ ] No regressions identified
 
@@ -81,8 +78,6 @@ Please fill out this template to help us review your pull request.
 - [ ] I have commented my code, particularly in hard-to-understand areas
 - [ ] I have made corresponding changes to the documentation
 - [ ] My changes generate no new warnings
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes
 - [ ] Any dependent changes have been merged and published
 
 ## Security Considerations
@@ -121,7 +116,6 @@ Please fill out this template to help us review your pull request.
 
 **Review Areas:**
 - [ ] Code quality and style
-- [ ] Test coverage
 - [ ] Documentation
 - [ ] Security implications
 - [ ] Performance impact

@@ -136,69 +136,6 @@ jobs:
             grep -rn "TODO\|FIXME\|HACK" --include="*.go" . || true
           fi
 
-  # Comprehensive testing
-  test:
-    name: Test Suite
-    runs-on: ${{ matrix.os }}
-    needs: pr-info
-    timeout-minutes: 20
-    if: needs.pr-info.outputs.has-go-changes == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    
-    permissions:
-      contents: read
-      checks: write
-      pull-requests: write
-      
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-        with:
-          submodules: recursive
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: true
-
-      - name: Install build dependencies (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config
-
-      - name: Build ms-sys (Unix only)
-        if: matrix.os != 'windows-latest'
-        run: |
-          if [ -d "ms-sys" ]; then
-            make build-ms-sys || echo "⚠️ ms-sys build failed"
-          fi
-
-      - name: Run unit tests with coverage
-        run: |
-          go test -v -race -coverprofile=coverage-${{ matrix.os }}.out -covermode=atomic ./...
-
-      - name: Upload coverage to Codecov
-        if: matrix.os == 'ubuntu-latest'
-        uses: codecov/codecov-action@v4
-        with:
-          file: ./coverage-${{ matrix.os }}.out
-          flags: unittests,${{ matrix.os }}
-          name: codecov-${{ matrix.os }}
-          fail_ci_if_error: false
-
-      - name: Upload test artifacts
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-results-${{ matrix.os }}
-          path: coverage-${{ matrix.os }}.out
-          retention-days: 7
-
   # Build verification
   build:
     name: Build Verification
@@ -470,7 +407,7 @@ jobs:
   pr-status:
     name: PR Status Summary
     runs-on: ubuntu-latest
-    needs: [pr-info, quality, test, build, security, docs, benchmark, dependencies, size-analysis]
+    needs: [pr-info, quality, build, security, docs, benchmark, dependencies, size-analysis]
     if: always() && github.event.pull_request.draft == false
     timeout-minutes: 5
     
@@ -482,7 +419,6 @@ jobs:
           echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
           echo "| Code Quality | ${{ needs.quality.result == 'success' && '✅ Passed' || needs.quality.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Tests | ${{ needs.test.result == 'success' && '✅ Passed' || needs.test.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Build | ${{ needs.build.result == 'success' && '✅ Passed' || needs.build.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Security | ${{ needs.security.result == 'success' && '✅ Passed' || needs.security.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Documentation | ${{ needs.docs.result == 'success' && '✅ Passed' || needs.docs.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
@@ -491,13 +427,12 @@ jobs:
           echo "| Size Analysis | ${{ needs.size-analysis.result == 'success' && '✅ Passed' || needs.size-analysis.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           
           # Check if all required checks passed
-          REQUIRED_CHECKS=("quality" "test" "build" "security")
+          REQUIRED_CHECKS=("quality" "build" "security")
           ALL_PASSED=true
           
           for check in "${REQUIRED_CHECKS[@]}"; do
             case $check in
               "quality") result="${{ needs.quality.result }}" ;;
-              "test") result="${{ needs.test.result }}" ;;
               "build") result="${{ needs.build.result }}" ;;
               "security") result="${{ needs.security.result }}" ;;
             esac

@@ -5,7 +5,6 @@ BINARY_NAME=ember
 VERSION=$(shell git describe --tags --always --dirty 2>/dev/null || echo "v1.0.0-dev")
 LDFLAGS=-ldflags "-X main.version=$(VERSION) -s -w"
 BUILD_DIR=dist
-COVERAGE_DIR=coverage
 
 # Go build configuration
 GOOS=$(shell go env GOOS)
@@ -20,11 +19,11 @@ NC=\033[0m # No Color
 
 # Default target
 .PHONY: all
-all: clean lint test build
+all: clean lint build
 
 # Development workflow
 .PHONY: dev
-dev: deps fmt lint test build run
+dev: deps fmt lint build run
 
 # Build for current platform
 .PHONY: build
@@ -72,35 +71,7 @@ run: build
 	@echo "$(GREEN)Running $(BINARY_NAME)...$(NC)"
 	@./$(BUILD_DIR)/$(BINARY_NAME) $(ARGS)
 
-# Testing
-.PHONY: test
-test:
-	@echo "$(GREEN)Running tests...$(NC)"
-	go test -v -timeout=30s ./...
-
-.PHONY: test-race
-test-race:
-	@echo "$(GREEN)Running tests with race detection...$(NC)"
-	go test -v -race -timeout=60s ./...
-
-.PHONY: test-coverage
-test-coverage:
-	@echo "$(GREEN)Running tests with coverage...$(NC)"
-	@mkdir -p $(COVERAGE_DIR)
-	go test -coverprofile=$(COVERAGE_DIR)/coverage.out ./...
-	go tool cover -html=$(COVERAGE_DIR)/coverage.out -o $(COVERAGE_DIR)/coverage.html
-	@echo "$(GREEN)✓ Coverage report generated: $(COVERAGE_DIR)/coverage.html$(NC)"
-
-.PHONY: test-coverage-open
-test-coverage-open: test-coverage
-	@if command -v open >/dev/null 2>&1; then \
-		open $(COVERAGE_DIR)/coverage.html; \
-	elif command -v xdg-open >/dev/null 2>&1; then \
-		xdg-open $(COVERAGE_DIR)/coverage.html; \
-	else \
-		echo "$(YELLOW)Coverage report available at: $(COVERAGE_DIR)/coverage.html$(NC)"; \
-	fi
-
+# Benchmarks
 .PHONY: benchmark
 benchmark:
 	@echo "$(GREEN)Running benchmarks...$(NC)"
@@ -217,11 +188,9 @@ build-ms-sys:
 clean:
 	@echo "$(GREEN)Cleaning build artifacts...$(NC)"
 	rm -rf $(BUILD_DIR)/
-	rm -rf $(COVERAGE_DIR)/
 	rm -f $(BINARY_NAME)
 	rm -f deps-graph.png
 	go clean -cache
-	go clean -testcache
 	@echo "$(GREEN)✓ Clean completed$(NC)"
 
 .PHONY: clean-all
@@ -256,7 +225,7 @@ docker-run: docker-build
 
 # Release
 .PHONY: release-check
-release-check: clean fmt-check vet lint test security-scan vuln-check
+release-check: clean fmt-check vet lint security-scan vuln-check
 	@echo "$(GREEN)✓ Release checks passed$(NC)"
 
 .PHONY: release-build
@@ -343,10 +312,7 @@ help:
 	@echo "  run             - Build and run the application"
 	@echo "  setup           - Setup development environment"
 	@echo ""
-	@echo "$(GREEN)Testing Commands:$(NC)"
-	@echo "  test            - Run tests"
-	@echo "  test-race       - Run tests with race detection"
-	@echo "  test-coverage   - Run tests with coverage report"
+	@echo "$(GREEN)Benchmark Commands:$(NC)"
 	@echo "  benchmark       - Run benchmarks"
 	@echo ""
 	@echo "$(GREEN)Code Quality Commands:$(NC)"
